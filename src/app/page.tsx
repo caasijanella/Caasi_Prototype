@@ -3,20 +3,23 @@
 
 import React, { useState } from 'react';
 import { generateTailoredRecipe, GenerateTailoredRecipeOutput } from "@/ai/flows/generate-tailored-recipe-flow";
-import { CUISINES, CuisineType } from "@/lib/constants";
+import { CUISINES, DIETARY_PREFERENCES } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RecipeCard } from "@/components/RecipeCard";
-import { Globe, Search, Sparkles, Loader2, BookOpen } from "lucide-react";
+import { Globe, Search, Sparkles, Loader2, BookOpen, Filter, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function GlobalKitchenHome() {
   const [cuisine, setCuisine] = useState<string>("");
   const [ingredients, setIngredients] = useState<string>("");
+  const [dietary, setDietary] = useState<string>("None");
+  const [allergies, setAllergies] = useState<string>("");
   const [loading, setLoading] = useState(false);
-  const [recipe, setRecipe] = useState<GenerateTailoredRecipeOutput | null>(null);
+  const [recipeData, setRecipeData] = useState<GenerateTailoredRecipeOutput | null>(null);
   const [recipeCount, setRecipeCount] = useState(0);
   const { toast } = useToast();
 
@@ -32,13 +35,15 @@ export default function GlobalKitchenHome() {
     }
 
     setLoading(true);
-    setRecipe(null);
+    setRecipeData(null);
     try {
       const result = await generateTailoredRecipe({
         cuisine,
         optionalIngredients: ingredients,
+        dietaryPreference: dietary === "None" ? undefined : dietary,
+        allergies: allergies || undefined,
       });
-      setRecipe(result);
+      setRecipeData(result);
       setRecipeCount(prev => prev + 1);
     } catch (error) {
       toast({
@@ -51,7 +56,7 @@ export default function GlobalKitchenHome() {
     }
   }
 
-  // Show nutrients every other recipe (recipeCount 1, 3, 5...)
+  // Show nutrients every other generation session
   const showNutrients = recipeCount % 2 !== 0;
 
   return (
@@ -81,8 +86,7 @@ export default function GlobalKitchenHome() {
               Discover the Flavors of the <span className="italic text-accent">Whole World</span>
             </h1>
             <p className="text-lg text-muted-foreground font-body max-w-2xl mx-auto leading-relaxed">
-              Your personal AI chef specialized in global cuisines. Select a country, add your ingredients, 
-              and let us craft an elegant recipe just for you.
+              Your personal AI chef specialized in global cuisines. Custom recipes for every diet and palate.
             </p>
           </div>
 
@@ -105,8 +109,27 @@ export default function GlobalKitchenHome() {
               </div>
 
               <div className="space-y-3">
+                <Label htmlFor="dietary" className="text-sm font-semibold tracking-wider text-primary uppercase">
+                  Dietary Preference
+                </Label>
+                <div className="relative">
+                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
+                  <Select value={dietary} onValueChange={setDietary}>
+                    <SelectTrigger id="dietary" className="h-12 pl-10 border-primary/20 bg-white rounded-xl focus:ring-primary">
+                      <SelectValue placeholder="Any dietary needs?" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {DIETARY_PREFERENCES.map((d) => (
+                        <SelectItem key={d} value={d}>{d}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-3">
                 <Label htmlFor="ingredients" className="text-sm font-semibold tracking-wider text-primary uppercase">
-                  Include Ingredients (Optional)
+                  Include Ingredients
                 </Label>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -115,6 +138,22 @@ export default function GlobalKitchenHome() {
                     placeholder="e.g. Chicken, Basil, Mushrooms"
                     value={ingredients}
                     onChange={(e) => setIngredients(e.target.value)}
+                    className="h-12 pl-10 border-primary/20 bg-white rounded-xl focus:ring-primary"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="allergies" className="text-sm font-semibold tracking-wider text-primary uppercase">
+                  Allergies (Avoid)
+                </Label>
+                <div className="relative">
+                  <AlertTriangle className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="allergies"
+                    placeholder="e.g. Nuts, Shellfish, Dairy"
+                    value={allergies}
+                    onChange={(e) => setAllergies(e.target.value)}
                     className="h-12 pl-10 border-primary/20 bg-white rounded-xl focus:ring-primary"
                   />
                 </div>
@@ -129,19 +168,19 @@ export default function GlobalKitchenHome() {
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Whisking things up...
+                  Crafting 3 unique options...
                 </>
               ) : (
                 <>
                   <Sparkles className="mr-2 h-5 w-5 fill-accent text-accent group-hover:scale-125 transition-transform" />
-                  Generate My Recipe
+                  Generate My Recipes
                 </>
               )}
             </Button>
           </form>
         </section>
 
-        {/* Loading State Skeleton Placeholder */}
+        {/* Loading State */}
         {loading && (
           <div className="w-full py-10 flex flex-col items-center justify-center space-y-4 animate-pulse">
             <div className="h-10 w-64 bg-primary/10 rounded-lg" />
@@ -151,36 +190,60 @@ export default function GlobalKitchenHome() {
         )}
 
         {/* Recipe Display */}
-        {recipe && !loading && (
-          <section id="recipe-result" className="scroll-mt-10">
-            <RecipeCard 
-              recipe={recipe} 
-              showNutrients={showNutrients} 
-              cuisine={cuisine} 
-            />
+        {recipeData && !loading && (
+          <section id="recipe-result" className="scroll-mt-10 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+            <div className="text-center mb-10 space-y-2">
+              <h2 className="text-3xl font-headline text-primary">Your Personalized Menu</h2>
+              <p className="text-muted-foreground">Select one of the three options our AI chefs prepared for you.</p>
+            </div>
+            
+            <Tabs defaultValue="recipe-0" className="w-full">
+              <div className="flex justify-center mb-8">
+                <TabsList className="bg-primary/5 p-1 rounded-2xl h-auto border border-primary/10">
+                  {recipeData.recipes.map((_, idx) => (
+                    <TabsTrigger 
+                      key={idx} 
+                      value={`recipe-${idx}`}
+                      className="rounded-xl px-6 py-2.5 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm font-medium"
+                    >
+                      Option {idx + 1}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
+
+              {recipeData.recipes.map((recipe, idx) => (
+                <TabsContent key={idx} value={`recipe-${idx}`}>
+                  <RecipeCard 
+                    recipe={recipe} 
+                    showNutrients={showNutrients} 
+                    cuisine={cuisine} 
+                  />
+                </TabsContent>
+              ))}
+            </Tabs>
             
             <div className="mt-16 text-center space-y-4">
-              <p className="text-sm text-muted-foreground">Love this recipe? Generate another one to discover something new!</p>
+              <p className="text-sm text-muted-foreground">Looking for something else? Try changing your ingredients or cuisine!</p>
               <Button 
                 variant="outline" 
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 className="rounded-xl border-primary/20 text-primary hover:bg-primary/5"
               >
-                Back to the Kitchen
+                Refine Selection
               </Button>
             </div>
           </section>
         )}
 
-        {!recipe && !loading && (
+        {!recipeData && !loading && (
           <section className="py-20 text-center space-y-6 opacity-60">
             <div className="inline-flex items-center justify-center p-6 rounded-full bg-primary/5 border border-primary/10">
               <BookOpen className="h-12 w-12 text-primary" />
             </div>
             <h2 className="text-2xl font-headline text-primary">Your Culinary Canvas is Ready</h2>
             <p className="max-w-md mx-auto text-muted-foreground">
-              Choose a cuisine and let artificial intelligence guide your next gourmet meal. 
-              New recipes every time.
+              Choose a cuisine, set your preferences, and let artificial intelligence guide your next gourmet meal. 
             </p>
           </section>
         )}

@@ -1,13 +1,20 @@
 
 import React from 'react';
-import { GenerateTailoredRecipeOutput } from "@/ai/flows/generate-tailored-recipe-flow";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Clock, ChefHat, ListChecks, Utensils } from "lucide-react";
+import { Clock, ChefHat, ListChecks, Utensils, ShieldCheck } from "lucide-react";
 import { NutrientDisplay } from "./NutrientDisplay";
 import { Badge } from "@/components/ui/badge";
 
+interface Recipe {
+  recipeName: string;
+  prepTime: string;
+  ingredients: string[];
+  instructions: string[];
+  dietarySuitability: string;
+}
+
 interface RecipeCardProps {
-  recipe: GenerateTailoredRecipeOutput;
+  recipe: Recipe;
   showNutrients: boolean;
   cuisine: string;
 }
@@ -17,11 +24,17 @@ export function RecipeCard({ recipe, showNutrients, cuisine }: RecipeCardProps) 
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <Card className="border-none shadow-xl bg-card overflow-hidden">
         <CardHeader className="space-y-4 pb-8 border-b bg-primary/5">
-          <div className="flex justify-between items-start">
-            <Badge variant="secondary" className="px-3 py-1 font-medium bg-accent/20 text-primary border-accent/30">
-              {cuisine} Cuisine
-            </Badge>
-            <div className="flex items-center gap-2 text-muted-foreground text-sm">
+          <div className="flex flex-wrap gap-2 justify-between items-start">
+            <div className="flex gap-2">
+              <Badge variant="secondary" className="px-3 py-1 font-medium bg-accent/20 text-primary border-accent/30">
+                {cuisine} Cuisine
+              </Badge>
+              <Badge variant="outline" className="px-3 py-1 font-medium border-primary/20 text-primary flex gap-1 items-center bg-white/50">
+                <ShieldCheck className="h-3 w-3" />
+                Verified for You
+              </Badge>
+            </div>
+            <div className="flex items-center gap-2 text-muted-foreground text-sm bg-white/50 px-3 py-1 rounded-full border border-primary/5">
               <Clock className="h-4 w-4" />
               <span>{recipe.prepTime}</span>
             </div>
@@ -29,10 +42,15 @@ export function RecipeCard({ recipe, showNutrients, cuisine }: RecipeCardProps) 
           <CardTitle className="text-4xl md:text-5xl font-headline text-primary tracking-tight leading-tight">
             {recipe.recipeName}
           </CardTitle>
-          <CardDescription className="text-lg text-muted-foreground flex items-center gap-2">
-            <ChefHat className="h-5 w-5 text-accent" />
-            Handcrafted for your global palate
-          </CardDescription>
+          <div className="flex flex-col gap-1">
+            <CardDescription className="text-lg text-muted-foreground flex items-center gap-2">
+              <ChefHat className="h-5 w-5 text-accent" />
+              Handcrafted for your global palate
+            </CardDescription>
+            <p className="text-xs font-medium text-primary/70 uppercase tracking-widest mt-1">
+              {recipe.dietarySuitability}
+            </p>
+          </div>
         </CardHeader>
         <CardContent className="pt-8 grid grid-cols-1 md:grid-cols-12 gap-12">
           {/* Ingredients */}

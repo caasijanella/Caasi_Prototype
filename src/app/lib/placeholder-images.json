@@ -1,0 +1,35 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-cooking",
+      "description": "A professional chef preparing fresh ingredients in a modern kitchen",
+      "imageUrl": "https://picsum.photos/seed/kitchen-1/1200/600",
+      "imageHint": "chef cooking"
+    },
+    {
+      "id": "cuisine-italian",
+      "description": "Authentic Italian pasta dish with fresh basil",
+      "imageUrl": "https://picsum.photos/seed/italian-1/600/400",
+      "imageHint": "italian food"
+    },
+    {
+      "id": "cuisine-mexican",
+      "description": "Vibrant Mexican tacos with lime and cilantro",
+      "imageUrl": "https://picsum.photos/seed/mexican-1/600/400",
+      "imageHint": "mexican food"
+    },
+    {
+      "id": "cuisine-japanese",
+      "description": "Fresh Japanese sushi platter",
+      "imageUrl": "https://picsum.photos/seed/japanese-1/600/400",
+      "imageHint": "japanese food"
+    },
+    {
+      "id": "cuisine-indian",
+      "description": "Rich Indian curry with spices and naan",
+      "imageUrl": "https://picsum.photos/seed/indian-1/600/400",
+      "imageHint": "indian food"
+    }
+  ]
+}
